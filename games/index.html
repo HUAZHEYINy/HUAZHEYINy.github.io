@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>idea_slop</title>
+<meta name="description" content="idea_slop：点子一冒出来就做成小游戏，打开浏览器就能玩。Small browser games cooked from whatever idea showed up.">
+<meta property="og:title" content="idea_slop">
+<meta property="og:description" content="点子一冒出来就做成小游戏，打开就能玩。Small browser games, free to play.">
+<meta property="og:image" content="https://huazheyiny.github.io/games/greykeep/cover.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#e6ecd9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b2233'/%3E%3Cpath d='M6 18h20v5H18v5a2 2 0 0 1-4 0v-5H6z' fill='%23e0a526'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{ /* idea_slop：食堂餐盘的浅青底，一勺芥末黄、一勺甜菜红；左对齐的大字标，游戏一格一格盛在盘里 */
+  --tray:#e6ecd9; --card:#f6f8ef; --ink:#1b2233; --soft:#55607a; --mustard:#d3920f; --beet:#b3245b; --line:rgba(27,34,51,.18);
+  --f-mark:"Bagel Fat One","Arial Black","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-body:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --tray:#141924; --card:#1c2331; --ink:#e9eedd; --soft:#9aa6bd; --mustard:#f0b43a; --beet:#f0649a; --line:rgba(233,238,221,.18);
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--tray);color:var(--ink);font:16px/1.7 var(--f-body)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--beet);outline-offset:3px}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(20px,5vw,56px) clamp(16px,4vw,40px) 40px;display:flex;flex-direction:column;gap:clamp(28px,5vw,52px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 顶部：字标和语言切换 */
+.top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;justify-content:space-between}
+.mark{margin:0;font:400 clamp(54px,13vw,128px)/.9 var(--f-mark);letter-spacing:-.01em}
+.mark .us{position:relative;color:var(--mustard)}
+.mark .us::after{content:"";position:absolute;left:36%;top:92%;width:.15em;height:.3em;background:currentColor;border-radius:0 0 .2em .2em;animation:drip 3.2s ease-in-out infinite;transform-origin:top}
+@keyframes drip{0%,55%,100%{transform:scaleY(1)}75%{transform:scaleY(1.7)}}
+.lang{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;margin-top:10px}
+.lang button{font:700 13px/1 var(--f-mono);padding:10px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--tray)}
+.lede{margin:0;max-width:30em;font-size:clamp(17px,2.2vw,21px);line-height:1.65;text-wrap:pretty}
+
+/* 游戏列表 */
+.serving{display:flex;flex-direction:column;gap:18px}
+.serving h2{margin:0;display:flex;align-items:baseline;gap:12px;font:700 13px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.serving h2 b{color:var(--beet)}
+.game{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:var(--card);border:2px solid var(--ink);border-radius:22px;overflow:hidden}
+.game .cover{display:block;position:relative;min-height:100%;background:#1a1f27}
+.game .cover img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:16/9}
+.game .body{padding:clamp(18px,3vw,30px);display:flex;flex-direction:column;gap:12px;border-left:2px solid var(--ink)}
+.kind{margin:0;font:700 12px/1.4 var(--f-mono);letter-spacing:.08em;color:var(--beet)}
+.game h3{margin:0;font-size:clamp(26px,3.6vw,38px);line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.game p{margin:0}
+.how{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:14.5px;color:var(--soft)}
+.how li{padding-left:1.1em;position:relative}
+.how li::before{content:"";position:absolute;left:0;top:.72em;width:.5em;height:2px;background:var(--mustard)}
+.fine{font-size:13px;color:var(--soft)}
+.play{align-self:flex-start;margin-top:6px;display:inline-block;padding:13px 26px;border:2px solid var(--ink);border-radius:999px;background:var(--beet);color:#fff;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.play:hover{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.slot{border:2px dashed var(--line);border-radius:22px;padding:26px;color:var(--soft);font-size:15px}
+@media (max-width:760px){.game{grid-template-columns:1fr}.game .body{border-left:0;border-top:2px solid var(--ink)}}
+
+footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding-top:18px;border-top:2px solid var(--line);font-size:13.5px;color:var(--soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 class="mark">idea<span class="us">_</span>slop</h1>
+    <div class="lang" role="group" aria-label="语言 Language">
+      <button type="button" id="lang-zh" aria-pressed="true">中文</button>
+      <button type="button" id="lang-en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <p class="lede" data-zh="点子一冒出来就做成小游戏，做好了就盛到这里。打开浏览器就能玩，不用下载，不用注册。" data-en="Whenever an idea bubbles up, it gets cooked into a small game and ladled out here. Play right in your browser. No download, no sign-up.">点子一冒出来就做成小游戏，做好了就盛到这里。打开浏览器就能玩，不用下载，不用注册。</p>
+
+  <main class="serving">
+    <h2><span data-zh="正在供应" data-en="Now serving">正在供应</span> <b id="count">01</b></h2>
+    <div id="games">
+      <noscript><p><a href="greykeep/">灰堡行动 Operation Greykeep</a></p></noscript>
+    </div>
+    <div class="slot" data-zh="下一个点子还在锅里。" data-en="The next idea is still in the pot.">下一个点子还在锅里。</div>
+  </main>
+
+  <footer>
+    <span data-zh="这里的游戏都免费，直接在浏览器里运行。" data-en="Every game here is free and runs in your browser.">这里的游戏都免费，直接在浏览器里运行。</span>
+    <a href="https://github.com/HUAZHEYINy/HUAZHEYINy.github.io/tree/master/games" data-zh="源代码在 GitHub" data-en="Source on GitHub">源代码在 GitHub</a>
+  </footer>
+</div>
+
+<script src="games.js"></script>
+<script>
+(function () {
+  'use strict';
+  var games = window.IDEA_SLOP_GAMES || [];
+  var box = document.getElementById('games');
+  var lang = 'zh';
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function render() {
+    box.textContent = '';
+    box.style.cssText = 'display:flex;flex-direction:column;gap:18px';
+    games.forEach(function (g) {
+      var card = el('article', 'game');
+      var cover = el('a', 'cover');
+      cover.href = g.path;
+      cover.setAttribute('aria-label', g.title[lang]);
+      var img = el('img');
+      img.src = g.cover; img.alt = ''; img.loading = 'lazy'; img.width = 1200; img.height = 675;
+      cover.appendChild(img);
+      var body = el('div', 'body');
+      body.appendChild(el('p', 'kind', g.kind[lang]));
+      body.appendChild(el('h3', '', g.title[lang]));
+      body.appendChild(el('p', '', g.blurb[lang]));
+      var how = el('ul', 'how');
+      g.how[lang].forEach(function (line) { how.appendChild(el('li', '', line)); });
+      body.appendChild(how);
+      if (g.note) body.appendChild(el('p', 'fine', g.note[lang]));
+      var play = el('a', 'play', lang === 'zh' ? '开始玩' : 'Play');
+      play.href = g.path;
+      body.appendChild(play);
+      card.appendChild(cover); card.appendChild(body);
+      box.appendChild(card);
+    });
+    document.getElementById('count').textContent = String(games.length).padStart(2, '0');
+  }
+
+  function setLang(next, remember) {
+    lang = next === 'en' ? 'en' : 'zh';
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('[data-zh]').forEach(function (n) { n.textContent = n.getAttribute('data-' + lang); });
+    document.getElementById('lang-zh').setAttribute('aria-pressed', String(lang === 'zh'));
+    document.getElementById('lang-en').setAttribute('aria-pressed', String(lang === 'en'));
+    if (remember) { try { localStorage.setItem('idea_slop.lang', lang); } catch (e) {} }
+    render();
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem('idea_slop.lang'); } catch (e) {}
+  setLang(saved || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en'), false);
+  document.getElementById('lang-zh').addEventListener('click', function () { setLang('zh', true); });
+  document.getElementById('lang-en').addEventListener('click', function () { setLang('en', true); });
+})();
+</script>
+</body>
+</html>
