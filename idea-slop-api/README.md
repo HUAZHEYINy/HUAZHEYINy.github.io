@@ -3,6 +3,14 @@
 idea_slop 首页的点赞和评论后端。Cloudflare Workers + D1，免费额度足够个人站用。
 The likes-and-comments backend for the idea_slop home page. Cloudflare Workers with a D1 database.
 
+## 现状 Status
+
+已经部署在 https://idea-slop-api.huazheyiny.workers.dev ，数据库是 D1 的 `idea-slop`。`IP_SALT` 已设置；`ADMIN_TOKEN` 还没设，所以删除接口目前是关着的。要用它，运行 `npx wrangler secret put ADMIN_TOKEN`。
+Deployed at https://idea-slop-api.huazheyiny.workers.dev with the D1 database `idea-slop`. `IP_SALT` is set. `ADMIN_TOKEN` is not, so the delete endpoint is off until you run `npx wrangler secret put ADMIN_TOKEN`.
+
+下面的步骤只在重新部署或搬到别的账号时需要。
+The steps below are only for redeploying or moving to another account.
+
 ## 部署 Deploy
 
 需要一个 Cloudflare 账号和 Node.js。在这个文件夹里运行：

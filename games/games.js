@@ -5,7 +5,7 @@
    index.html and a 16:9 cover.jpg, then add one entry below. */
 /* 点赞和评论的后端地址（idea-slop-api 部署后的网址）。留空时首页不显示点赞和评论。
    The address of the deployed idea-slop-api. While empty, the home page shows no likes or comments. */
-window.IDEA_SLOP_API = '';
+window.IDEA_SLOP_API = 'https://idea-slop-api.huazheyiny.workers.dev';
 
 window.IDEA_SLOP_GAMES = [
   {

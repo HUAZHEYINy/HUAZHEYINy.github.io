@@ -11,4 +11,4 @@ GAMES = "greykeep"
 [[d1_databases]]
 binding = "DB"
 database_name = "idea-slop"
-database_id = "REPLACE_WITH_THE_ID_PRINTED_BY_wrangler_d1_create"
+database_id = "73c282d5-9506-43d8-84b4-d2091633d259"
