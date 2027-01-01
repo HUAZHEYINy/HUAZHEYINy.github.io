@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>坚持七天就出现龙 · idea_slop</title>
 <meta name="description" content="坚持七天就出现龙：浏览器里直接玩的单机第一人称射击。买枪、升级英雄，守住灰堡七天。Seven Days, Then a Dragon, a single-player browser FPS.">
 <meta property="og:title" content="坚持七天就出现龙 · idea_slop">
@@ -20,7 +20,7 @@
   color-scheme:dark;
 }
 html,body{height:100%;margin:0}
-body{background:var(--ink);color:var(--parch);font-family:var(--f-body);overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{background:var(--ink);color:var(--parch);font-family:var(--f-body);overflow:hidden;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--rune);outline-offset:2px}
@@ -64,9 +64,6 @@ kbd{font:700 11px/1 var(--f-num);display:inline-block;min-width:1.2em;text-align
 #boot-error{margin:0;padding:10px 14px;border-left:3px solid var(--blood);background:rgba(220,66,56,.12);font-size:14px;line-height:1.6}
 #best{font:500 13px var(--f-num);color:var(--gold);margin:0}
 @media (max-width:640px){.brief{grid-template-columns:1fr}}
-.ctl-touch{display:none!important}
-.touch .ctl-touch{display:flex!important}
-.touch .ctl-kb,.touch .kb-only{display:none!important}
 </style>
 <section id="start">
   <div class="start-in">
@@ -77,15 +74,7 @@ kbd{font:700 11px/1 var(--f-num);display:inline-block;min-width:1.2em;text-align
     <div class="brief">
       <div>
         <h2>操作</h2>
-        <ul class="ctl-touch">
-          <li>左半边屏幕：按住拖动就是摇杆，控制移动</li>
-          <li>右半边屏幕：拖动瞄准</li>
-          <li>右下角按钮：开火、换弹、跳、闪电、切枪。按住开火也能边拖边瞄</li>
-          <li>拿着狙击枪时多一个开镜按钮</li>
-          <li>准备阶段：直接点装备和技能，再点开始回合</li>
-          <li>右上角暂停。请把手机横过来玩</li>
-        </ul>
-        <ul class="ctl-kb">
+        <ul>
           <li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 移动，<kbd>空格</kbd> 跳，<kbd>C</kbd> 蹲，<kbd>Shift</kbd> 静步</li>
           <li>鼠标瞄准，左键开火，右键开镜（狙击枪）</li>
           <li><kbd>1</kbd> 主武器　<kbd>2</kbd> 手枪　<kbd>3</kbd> 匕首　<kbd>4</kbd> 符雷　<kbd>Q</kbd> 上一把</li>
@@ -113,7 +102,7 @@ kbd{font:700 11px/1 var(--f-num);display:inline-block;min-width:1.2em;text-align
       <label class="sens" for="opt-sens">鼠标灵敏度 <input id="opt-sens" type="range" min="0.3" max="3" step="0.1" value="1"></label>
     </div>
     <p id="best" hidden></p>
-    <p class="note kb-only">开始后鼠标会被锁定用来瞄准，按 Esc 暂停并放开鼠标。</p>
+    <p class="note">开始后鼠标会被锁定用来瞄准，按 Esc 暂停并放开鼠标。</p>
   </div>
 </section>
 
@@ -184,38 +173,6 @@ kbd{font:700 11px/1 var(--f-num);display:inline-block;min-width:1.2em;text-align
 .dn.head{color:var(--ember);font-size:1.6em}
 .dn.crit{color:#ffe06a;font-size:1.6em}
 .dn.spell{color:var(--rune)}
-/* 触屏：左半屏摇杆，右半屏拖动瞄准，右下一圈按钮 */
-#touch{position:absolute;inset:0;display:none;pointer-events:auto;touch-action:none;text-shadow:none}
-.touch #touch{display:block}
-#stick{position:absolute;left:104px;top:calc(100% - 128px);width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid rgba(236,227,205,.35);background:rgba(18,21,26,.25);pointer-events:none}
-#stick.idle{opacity:.4}
-#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;border-radius:50%;background:rgba(236,227,205,.55);transform:translate(-50%,-50%)}
-#touch button{position:absolute;display:grid;place-items:center;padding:0;border-radius:50%;border:2px solid rgba(236,227,205,.45);background:rgba(18,21,26,.45);color:var(--parch);font:700 13px/1 var(--f-body);touch-action:none}
-#touch button.on{background:rgba(236,227,205,.3)}
-#t-fire{right:22px;bottom:64px;width:88px;height:88px;border-color:var(--ember)!important;color:var(--ember)!important;font-size:16px!important}
-#t-jump{right:30px;bottom:166px;width:60px;height:60px}
-#t-reload{right:124px;bottom:58px;width:60px;height:60px}
-#t-spell{right:114px;bottom:134px;width:60px;height:60px;border-color:var(--rune)!important;color:var(--rune)!important}
-#t-swap{right:198px;bottom:58px;width:56px;height:56px}
-#t-scope{right:190px;bottom:128px;width:56px;height:56px}
-#t-pause{right:10px;top:10px;width:40px;height:40px;border-radius:8px!important}
-.touch #feed{top:58px}
-.touch #arms{left:50%;right:auto;bottom:26px;transform:translateX(-50%);flex-direction:row;align-items:baseline;gap:12px;white-space:nowrap}
-.touch #slots{display:none}
-.touch #ammo b{font-size:1.9em}
-.touch #xp{bottom:6px}
-#rotate{position:absolute;inset:0;z-index:60;display:none;place-content:center;gap:12px;padding:24px;text-align:center;background:var(--ink)}
-#rotate b{font:400 32px/1.3 var(--f-display)}
-#rotate span{font-size:14px;line-height:1.7;color:var(--fog)}
-@media (orientation:portrait){.touch.playing:not(.reviving) #rotate{display:grid}}
-.touch-only{display:none!important}
-.touch .touch-only{display:flex!important}
-button,input,label,a{touch-action:manipulation}
-#pause-opts .btn{padding:12px 14px}
-.touch #revive{padding:10px 20px}
-.touch #revive .ov-in{margin:0 auto;gap:8px}
-.touch #revive h2{font-size:34px}
-.touch #revive .tag{display:none}
 </style>
 <div id="hud" hidden>
   <div class="plate">
@@ -230,7 +187,7 @@ button,input,label,a{touch-action:manipulation}
   <div id="vitals">
     <div class="stat"><span>生命</span><b id="hp">100</b></div>
     <div class="stat small"><span>护甲</span><b id="armor">0</b></div>
-    <div class="mana"><span id="mana-txt">法力 20</span><div class="bar"><i id="mana-bar"></i></div><span class="kb-only">F 闪电</span></div>
+    <div class="mana"><span id="mana-txt">法力 20</span><div class="bar"><i id="mana-bar"></i></div><span>F 闪电</span></div>
   </div>
   <div id="arms">
     <div id="money">$800</div>
@@ -247,18 +204,7 @@ button,input,label,a{touch-action:manipulation}
   <div id="banner"><b id="banner-big"></b><span id="banner-sub"></span></div>
   <div id="toast"></div>
   <div id="dn-layer"></div>
-  <div id="touch">
-    <div id="stick" class="idle"><i></i></div>
-    <button type="button" id="t-fire">开火</button>
-    <button type="button" id="t-jump">跳</button>
-    <button type="button" id="t-reload">换弹</button>
-    <button type="button" id="t-spell">闪电</button>
-    <button type="button" id="t-swap">切枪</button>
-    <button type="button" id="t-scope" hidden>开镜</button>
-    <button type="button" id="t-pause" aria-label="暂停">Ⅱ</button>
-  </div>
 </div>
-<div id="rotate"><b>把手机横过来再玩</b><span>画面不跟着转的话，先关掉手机的竖屏锁定。战斗已经替你暂停了。</span></div>
 
 <!-- ============ 准备阶段：军需与英雄 ============ -->
 <style>
@@ -301,15 +247,6 @@ button,input,label,a{touch-action:manipulation}
 .buy-foot .btn{padding:12px 24px;font-size:15px}
 @media (max-width:680px){.buy-cols{grid-template-columns:1fr}#hero{border-left:0;border-top:1px solid rgba(236,227,205,.14)}}
 @media (max-height:600px){.buy-head{padding:8px 16px}.buy-head h2{font-size:26px}#shop{padding:6px;gap:4px}#shop button{padding:5px 10px}#shop .d,.buy-foot .note{display:none}#hero{padding:10px 14px;gap:8px}.buy-foot{padding:8px 16px}.buy-foot .btn{padding:10px 20px}}
-/* 手机横屏：保持左右两栏，行高加到手指好点，金额和开始按钮始终贴在底边 */
-.touch .buy-cols{grid-template-columns:1.7fr 1fr}
-.touch #hero{border-top:0;border-left:1px solid rgba(236,227,205,.14)}
-.touch #shop{display:grid;grid-template-columns:1fr 1fr;align-content:start}
-.touch #shop kbd{display:none}
-.touch #shop button{grid-template-columns:1fr auto;padding:13px 12px;height:100%}
-.touch #shop .d{grid-column:1}
-.touch .buy-foot{position:sticky;bottom:0;background:rgb(22,26,32)}
-.touch #buy{padding:8px 10px}
 </style>
 <section id="buy" hidden>
   <div class="buy-in">
@@ -371,22 +308,16 @@ button,input,label,a{touch-action:manipulation}
     <p class="tag">战斗冻结</p>
     <h2>已暂停</h2>
     <p id="pause-msg">点击任意位置继续。</p>
-    <p class="note kb-only">M 静音，N 开关配乐，[ ] 调鼠标灵敏度。鼠标锁不住时，可以用方向键转动视角。</p>
-    <div class="cta touch-only" id="pause-opts">
-      <button type="button" class="btn ghost" id="p-sens-dn" aria-label="调低视角灵敏度">灵敏度 −</button>
-      <button type="button" class="btn ghost" id="p-sens-up" aria-label="调高视角灵敏度">灵敏度 +</button>
-      <button type="button" class="btn ghost" id="p-mute">声音</button>
-      <button type="button" class="btn ghost" id="p-music">配乐</button>
-    </div>
+    <p class="note">M 静音，N 开关配乐，[ ] 调鼠标灵敏度。鼠标锁不住时，可以用方向键转动视角。</p>
   </div>
 </section>
 <section id="revive" class="ov" hidden>
   <form class="ov-in" id="revive-form" autocomplete="off">
     <p class="tag">最后的办法</p>
     <h2>你倒下了</h2>
-    <p>在下面输入 <b class="code">华哲救救我</b>，就能多一条命，重打这一关。</p>
-    <input id="revive-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="华哲救救我" aria-label="求救暗号">
-    <p class="note" id="revive-msg">打不出中文的话，输入拼音 huazhe jiujiu wo 也行。</p>
+    <p>在下面输入 <b class="code">老大救救我</b>，就能多一条命，重打这一关。</p>
+    <input id="revive-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="老大救救我" aria-label="求救暗号">
+    <p class="note" id="revive-msg">打不出中文的话，输入拼音 laoda jiujiu wo 也行。</p>
     <div class="cta">
       <button type="submit" class="btn" id="btn-revive" disabled>复活，重打这一关</button>
       <button type="button" class="btn ghost" id="btn-giveup">认输</button>
@@ -1037,8 +968,7 @@ const keys={}, input={fire:false,firePressed:false};
 const sk=id=>player.skills[id]||0;
 const xpNeed=()=>60+50*(player.level-1);
 const stats={kills:0,hs:0,shots:0,hits:0,earned:0,revives:0};
-let sens=1, touchMode=false, lastTouchT=0;
-const tState={moveId:null,lookId:null,fireId:null,jumpId:null,ox:0,oy:0,ax:0,ay:0,lx:0,ly:0,fx:0,fy:0};
+let sens=1;
 
 function hasWeapon(id){return id==='knife'||id==='pistol'?true:id==='grenade'?player.grenades>0:player.primary===id;}
 function setScope(on){player.scoped=!!on&&!!W[player.cur].scope;}
@@ -1065,13 +995,12 @@ function updatePlayer(dt,frozen){
   player.crouch=!!keys.KeyC;
   player.eye=lerp(player.eye,player.crouch?EYE_C:EYE,Math.min(1,dt*12));
   let f=0,s=0;
-  if(!frozen){f=(keys.KeyW?1:0)-(keys.KeyS?1:0);s=(keys.KeyD?1:0)-(keys.KeyA?1:0);if(touchMode){f-=tState.ay;s+=tState.ax;}}
+  if(!frozen){f=(keys.KeyW?1:0)-(keys.KeyS?1:0);s=(keys.KeyD?1:0)-(keys.KeyA?1:0);}
   const sy=Math.sin(player.yaw), cy=Math.cos(player.yaw);
   let wx=-sy*f+cy*s, wz=-cy*f-sy*s;const wl=hyp(wx,wz);if(wl>0){wx/=wl;wz/=wl;}
   const walking=keys.ShiftLeft||keys.ShiftRight;
   let maxSp=RUN*(W[player.cur].speed||1)*(1+.06*sk('swift'));
   if(player.scoped)maxSp*=.55;if(walking)maxSp*=.52;if(player.crouch)maxSp*=.4;
-  if(touchMode&&wl<1)maxSp*=Math.max(.25,wl);   // 摇杆推得浅就走得慢
   if(player.onGround){
     const sp=hyp(player.vx,player.vz);
     if(sp>0){const ns=Math.max(0,sp-Math.max(sp,1.6)*8*dt)/sp;player.vx*=ns;player.vz*=ns;}
@@ -1175,27 +1104,9 @@ function currentSpread(){
   if(player.crouch)s*=.7;if(c.scope&&!player.scoped)s+=.07;
   return s;
 }
-// 触屏瞄准辅助：准星差一点没对上时，子弹往最近的目标偏一点。准星已经压在怪身上就不动，爆头照旧靠自己瞄
-function assistAim(ox,oy,oz){
-  const wall=rayLevel(ox,oy,oz,aim.fx,aim.fy,aim.fz,140);
-  let best=null, bc=Math.cos(.075);
-  for(const m of monsters){
-    if(!m.alive||m.spawnT>.3)continue;
-    const h=rayMonster(m,ox,oy,oz,aim.fx,aim.fy,aim.fz);if(h&&h.t<wall)return;
-    const tx=m.x-ox, ty=m.y+m.cfg.h*.6-oy, tz=m.z-oz, d=hyp(tx,ty,tz);if(d<.6||d>70)continue;
-    const cs=(tx*aim.fx+ty*aim.fy+tz*aim.fz)/d;if(cs<bc)continue;
-    if(rayLevel(ox,oy,oz,tx/d,ty/d,tz/d,d)<d-m.cfg.r-.3)continue;
-    bc=cs;best=[tx/d,ty/d,tz/d];
-  }
-  if(!best)return;
-  aim.fx=best[0];aim.fy=best[1];aim.fz=best[2];
-  const rl=hyp(aim.fx,aim.fz)||1;aim.rx=-aim.fz/rl;aim.ry=0;aim.rz=aim.fx/rl;
-  aim.ux=aim.ry*aim.fz-aim.rz*aim.fy;aim.uy=aim.rz*aim.fx-aim.rx*aim.fz;aim.uz=aim.rx*aim.fy-aim.ry*aim.fx;
-}
 function shoot(id){
   const c=W[id];aimBasis();
   const ox=player.x, oy=player.y+player.eye, oz=player.z, spread=currentSpread();
-  if(touchMode)assistAim(ox,oy,oz);
   const mx=ox+aim.rx*.16-aim.ux*.12+aim.fx*.7, my=oy+aim.ry*.16-aim.uy*.12+aim.fy*.7, mz=oz+aim.rz*.16-aim.uz*.12+aim.fz*.7;
   let any=false;
   for(let p=0;p<(c.pellets||1);p++){
@@ -1261,7 +1172,7 @@ function updateWeapons(dt){
   player.fireCd=c.rate;
   if(c.melee){knifeAttack();return;}
   if(c.throwable){throwGrenade();return;}
-  if(g.mag<=0){SFX.dry();if(g.res>0)startReload();else toast(touchMode?'没子弹了，点“切枪”换一把':'没子弹了，按 2 换手枪或按 3 拔刀');return;}
+  if(g.mag<=0){SFX.dry();if(g.res>0)startReload();else toast('没子弹了，按 2 换手枪或按 3 拔刀');return;}
   g.mag--;shoot(id);
   if(g.mag<=0&&g.res>0)player.fireCd=Math.max(player.fireCd,.25);
 }
@@ -1833,7 +1744,7 @@ function startMatch(){
   Object.assign(player,{money:800,level:1,xp:0,skills:{},pending:0,guns:{},primary:null,grenades:0,cur:'pistol',last:'knife',armor:0,mana:10});
   giveGun('pistol');wins=losses=0;day=0;offer=null;bossRef=null;
   stats.kills=stats.hs=stats.shots=stats.hits=stats.earned=stats.revives=0;
-  $('start').hidden=true;$('end').hidden=true;$('pause').hidden=true;paused=false;$('hud').hidden=false;$('feed').textContent='';stage.classList.add('playing');
+  $('start').hidden=true;$('end').hidden=true;$('pause').hidden=true;paused=false;$('hud').hidden=false;$('feed').textContent='';
   beginBuy();
 }
 function beginBuy(){
@@ -1880,8 +1791,8 @@ function endRound(win,why){
     }
   }
 }
-/* 求救暗号：阵亡后输入「华哲救救我」，多一条命，回到当天的准备阶段重打 */
-const REVIVE_ZH='华哲救救我', REVIVE_PY='huazhejiujiuwo';
+/* 求救暗号：阵亡后输入「老大救救我」，多一条命，回到当天的准备阶段重打 */
+const REVIVE_ZH='老大救救我', REVIVE_PY='laodajiujiuwo';
 function reviveMatch(v){
   const t=v.replace(/[\s!！。.~～,，]/g,'');
   return t===REVIVE_ZH||(!/[\u4e00-\u9fff]/.test(t)&&t.toLowerCase().replace(/[^a-z]/g,'')===REVIVE_PY);
@@ -1890,15 +1801,14 @@ function openRevive(){
   reviveOpen=true;for(const k in keys)keys[k]=false;input.fire=false;
   const inp=$('revive-input'), msg=$('revive-msg');
   inp.value='';inp.classList.remove('ok');$('btn-revive').disabled=true;
-  msg.textContent='打不出中文的话，输入拼音 huazhe jiujiu wo 也行。';msg.classList.remove('bad');
+  msg.textContent='打不出中文的话，输入拼音 laoda jiujiu wo 也行。';msg.classList.remove('bad');
   // 刚弹出的 0.9 秒里不接受"认输"和 Esc：玩家阵亡时多半还在连点开火、按着方向键
   reviveGuard=performance.now()+900;$('btn-giveup').disabled=true;
-  $('revive').hidden=false;stage.classList.add('reviving');
+  $('revive').hidden=false;
   try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}
-  // 手机上不主动弹键盘：横屏时键盘会盖住大半个屏幕，让玩家看完提示自己点输入框
-  setTimeout(()=>{if(!reviveOpen)return;$('btn-giveup').disabled=false;if(touchMode)return;try{inp.value='';inp.focus();}catch(e){}},900);
+  setTimeout(()=>{if(!reviveOpen)return;$('btn-giveup').disabled=false;try{inp.value='';inp.focus();}catch(e){}},900);
 }
-function closeRevive(){reviveOpen=false;$('revive').hidden=true;stage.classList.remove('reviving');try{$('revive-input').blur();}catch(e){}lastT=performance.now();checkOrient();}
+function closeRevive(){reviveOpen=false;$('revive').hidden=true;lastT=performance.now();}
 function relockAfterDialog(){
   canvas.focus();
   if(freeLook)return;
@@ -1909,7 +1819,7 @@ function revive(){
   if(!reviveOpen||!reviveMatch($('revive-input').value))return false;
   closeRevive();stats.revives++;
   beginBuy();
-  const f=$('buy-flash');f.textContent='华哲出手了。多一条命，这一天重新打。刚才那次阵亡，魔军的一分照记。';f.hidden=false;
+  const f=$('buy-flash');f.textContent='老大出手了。多一条命，这一天重新打。刚才那次阵亡，魔军的一分照记。';f.hidden=false;
   SFX.level();relockAfterDialog();
   return true;
 }
@@ -1922,14 +1832,14 @@ function afterRound(){
   day++;beginBuy();
 }
 function endMatch(){
-  state='matchEnd';$('hud').hidden=true;$('buy').hidden=true;$('pause').hidden=true;paused=false;stage.classList.remove('playing');
+  state='matchEnd';$('hud').hidden=true;$('buy').hidden=true;$('pause').hidden=true;paused=false;
   try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}
   const fell=!lastWin&&losses>=4, slain=lastWin&&day===DAYS.length-1;
   const title=fell?'灰堡陷落':slain?'屠龙完胜':'灰堡尚存';
   $('end-tag').textContent=fell?'第 '+(day+1)+' 天 · 城破':'七日终了';
   const t=$('end-title');t.textContent=title;t.className=fell?'lose':'win';
   const sub=$('end-sub');sub.textContent=fell?'魔军拿到了 '+losses+' 分，这一天你也没守住。多买护甲，优先打掉弓手和巫妖，再来一次。':slain?'烬龙坠在城墙下，魔军退了。灰堡是你的。':'城堡守住了，可烬龙还在天上盘旋。下次把它打下来。';
-  if(stats.revives>0)sub.textContent+=' 这一局华哲救了你 '+stats.revives+' 次。';
+  if(stats.revives>0)sub.textContent+=' 这一局老大救了你 '+stats.revives+' 次。';
   const acc=stats.shots?Math.round(stats.hits/stats.shots*100)+'%':'—';
   const rows=[['回合比分',wins+' : '+losses],['击杀',stats.kills],['爆头',stats.hs],['命中率',acc],['英雄等级',player.level],['累计赏金','$'+stats.earned]];
   const dl=$('end-stats');dl.textContent='';
@@ -2071,7 +1981,7 @@ function updateHUD(dt){
   setText('xp-lv','英雄 '+player.level+' 级');setW('xp-bar',player.xp/xpNeed());
   const gap=4+Math.tan(currentSpread())*(h/2)/Math.tan(camera.fov*Math.PI/360);
   $('cross').style.setProperty('--gap',gap.toFixed(1)+'px');
-  show('cross',player.alive&&!c.scope&&state!=='buy');show('scope',player.scoped);show('t-scope',!!c.scope);
+  show('cross',player.alive&&!c.scope&&state!=='buy');show('scope',player.scoped);
   hitMarkA=Math.max(0,hitMarkA-dt*5);$('hitmark').style.opacity=hitMarkA;
   hurtFlash=Math.max(0,hurtFlash-dt*1.6);
   const low=player.alive&&player.hp<=30&&state==='fight'?.24+.1*Math.sin(performance.now()/180):0;
@@ -2143,15 +2053,8 @@ function frame(now){
     if(frameN>=120){const avg=frameAcc/frameN;frameAcc=frameN=0;if(avg>.03&&quality>0){quality--;applyQuality();}}
   }
 }
-// 手机竖着拿时先暂停；准备阶段转回横屏自动继续，战斗中要玩家自己点一下再继续
-let orientPaused=false;
-function checkOrient(){
-  if(!touchMode)return;
-  if(stage.clientHeight>stage.clientWidth){if(inGame()&&!paused&&!reviveOpen){setPaused(true);orientPaused=true;}}
-  else if(orientPaused){orientPaused=false;if(paused&&state==='buy')setPaused(false);}
-}
 function resize(){
-  const w=stage.clientWidth||1, h=stage.clientHeight||1;checkOrient();
+  const w=stage.clientWidth||1, h=stage.clientHeight||1;
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();vmCam.aspect=w/h;vmCam.updateProjectionMatrix();
 }
 if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);else window.addEventListener('resize',resize);
@@ -2160,11 +2063,11 @@ resize();
 /* ---------------------------------------------------------------- 输入 */
 function setPaused(p){
   if(paused===p)return;
-  paused=p;$('pause').hidden=!p;for(const k in keys)keys[k]=false;input.fire=false;if(p)syncPauseOpts();
+  paused=p;$('pause').hidden=!p;for(const k in keys)keys[k]=false;input.fire=false;
   if(!p)lastT=performance.now();
 }
 function lockPointer(force){
-  if(touchMode||(freeLook&&!force))return;
+  if(freeLook&&!force)return;
   try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(lockFailed);}catch(e){lockFailed();}
 }
 function lockFailed(){
@@ -2179,45 +2082,37 @@ document.addEventListener('pointerlockchange',()=>{
   if(locked){everLocked=true;freeLook=false;$('pause-msg').textContent='点击任意位置继续。';setPaused(false);}
   else if(inGame()&&!freeLook&&!reviveOpen)setPaused(true);
 });
-const fromTouch=()=>touchMode&&performance.now()-lastTouchT<800;   // 触屏点按之后浏览器会补发鼠标事件，这里不认
 document.addEventListener('mousemove',e=>{
-  if(!inGame()||paused||reviveOpen||fromTouch()||(!locked&&!freeLook))return;
+  if(!inGame()||paused||reviveOpen||(!locked&&!freeLook))return;
   const mx=clamp(e.movementX||0,-250,250), my=clamp(e.movementY||0,-250,250), k=.0022*sens*(player.scoped?.3:1);
   player.yaw-=mx*k;player.pitch=clamp(player.pitch-my*k,-1.5,1.5);
   vm.swayX=clamp(vm.swayX-mx*.00012,-.03,.03);vm.swayY=clamp(vm.swayY+my*.00012,-.03,.03);
 });
 document.addEventListener('mousedown',e=>{
-  if(!inGame()||paused||reviveOpen||fromTouch()||(!locked&&!freeLook))return;
+  if(!inGame()||paused||reviveOpen||(!locked&&!freeLook))return;
   if(e.button===0){input.fire=true;input.firePressed=true;}
   else if(e.button===2&&W[player.cur].scope&&player.reloadT<=0&&player.switchT<=0&&player.alive&&state==='fight')setScope(!player.scoped);
 });
 document.addEventListener('mouseup',e=>{if(e.button===0)input.fire=false;});
 document.addEventListener('contextmenu',e=>{if(inGame())e.preventDefault();});
-function cycleWeapon(dir){
+document.addEventListener('wheel',e=>{
+  if(state!=='fight'||paused||reviveOpen)return;
   const order=[1,2,3,4].filter(n=>n===1?player.primary:n===4?player.grenades>0:true), cur=order.indexOf(W[player.cur].slot);
-  selectSlot(order[(cur+(dir>0?1:order.length-1))%order.length]);
-}
-document.addEventListener('wheel',e=>{if(state==='fight'&&!paused&&!reviveOpen)cycleWeapon(e.deltaY>0?1:-1);},{passive:true});
+  selectSlot(order[(cur+(e.deltaY>0?1:order.length-1))%order.length]);
+},{passive:true});
 canvas.addEventListener('click',()=>{if(inGame()&&!locked&&!freeLook&&!paused&&!reviveOpen)lockPointer();});
-function syncPauseOpts(){
-  $('p-sens-dn').textContent='灵敏度 − ('+sens.toFixed(1)+')';
-  $('p-mute').textContent=AU.muted?'声音：关':'声音：开';$('p-music').textContent=MUSIC.on?'配乐：开':'配乐：关';
-}
-function toggleMute(){AU.setMuted(!AU.muted);store('greykeep.muted',AU.muted);if(inGame())toast(AU.muted?'已静音':'声音已打开');syncPauseOpts();}
-function toggleMusic(){MUSIC.toggle();store('greykeep.music',MUSIC.on);if(inGame())toast(MUSIC.on?'配乐已打开':'配乐已关闭');syncPauseOpts();}
-function nudgeSens(d){
-  sens=clamp(Math.round((sens+d)*10)/10,.3,3);$('opt-sens').value=sens;store('greykeep.sens',sens);
-  if(inGame())toast((touchMode?'视角灵敏度 ':'鼠标灵敏度 ')+sens.toFixed(1));syncPauseOpts();
-}
 window.addEventListener('keydown',e=>{
   if(reviveOpen)return;   // 对话框开着时不处理任何游戏按键；认输只能点按钮，免得慌乱中按 Esc 把命丢了
   const c=e.code;
   if(inGame()&&(c==='Space'||c==='Tab'||c==='Enter'||c==='Quote'||c==='Slash'||c.indexOf('Arrow')===0))e.preventDefault();
   if(e.repeat)return;
   keys[c]=true;
-  if(c==='KeyM'){toggleMute();return;}
-  if(c==='KeyN'){toggleMusic();return;}
-  if(c==='BracketLeft'||c==='BracketRight'){nudgeSens(c==='BracketLeft'?-.1:.1);return;}
+  if(c==='KeyM'){AU.setMuted(!AU.muted);store('greykeep.muted',AU.muted);if(inGame())toast(AU.muted?'已静音':'声音已打开');return;}
+  if(c==='KeyN'){MUSIC.toggle();store('greykeep.music',MUSIC.on);if(inGame())toast(MUSIC.on?'配乐已打开':'配乐已关闭');return;}
+  if(c==='BracketLeft'||c==='BracketRight'){
+    sens=clamp(Math.round((sens+(c==='BracketLeft'?-.1:.1))*10)/10,.3,3);$('opt-sens').value=sens;store('greykeep.sens',sens);
+    if(inGame())toast('鼠标灵敏度 '+sens.toFixed(1));return;
+  }
   if(!inGame())return;
   if(c==='Escape'||c==='KeyP'){
     if(freeLook)setPaused(!paused);else if(locked){try{document.exitPointerLock();}catch(err){}}
@@ -2240,89 +2135,8 @@ window.addEventListener('keyup',e=>{keys[e.code]=false;});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;input.fire=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&inGame()&&freeLook)setPaused(true);});
 
-/* ---------------------------------------------------------------- 触屏操作 */
-const stick=$('stick'), knob=stick.firstElementChild;
-function enableTouch(){
-  if(touchMode)return;
-  touchMode=true;freeLook=true;stage.classList.add('touch');
-  $('btn-go').textContent='开始回合';
-  const lab=document.querySelector('.sens');if(lab&&lab.firstChild)lab.firstChild.nodeValue='视角灵敏度 ';
-  if(!document.documentElement.requestFullscreen)$('btn-full').hidden=true;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));resize();
-  if(quality>1){quality=1;applyQuality();}      // 手机上一开始就不开阴影，省电也更稳
-}
-function touchLook(dx,dy){
-  if(!inGame()||paused||reviveOpen)return;
-  const k=.0045*sens*(player.scoped?.35:1);
-  player.yaw-=dx*k;player.pitch=clamp(player.pitch-dy*k,-1.5,1.5);
-  vm.swayX=clamp(vm.swayX-dx*.00012,-.03,.03);vm.swayY=clamp(vm.swayY+dy*.00012,-.03,.03);
-}
-$('touch').addEventListener('touchstart',e=>{
-  if(e.target.closest('button'))return;
-  e.preventDefault();
-  const r=stage.getBoundingClientRect();
-  for(const t of e.changedTouches){
-    const x=t.clientX-r.left, y=t.clientY-r.top;
-    if(x<r.width*.45&&tState.moveId===null){
-      tState.moveId=t.identifier;tState.ox=x;tState.oy=y;tState.ax=tState.ay=0;
-      stick.style.left=x+'px';stick.style.top=y+'px';knob.style.transform='translate(-50%,-50%)';stick.classList.remove('idle');
-    }else if(tState.lookId===null){tState.lookId=t.identifier;tState.lx=t.clientX;tState.ly=t.clientY;}
-  }
-},{passive:false});
-document.addEventListener('touchmove',e=>{
-  if(!touchMode)return;
-  let used=false;const r=stage.getBoundingClientRect(), R=52;
-  for(const t of e.changedTouches){
-    if(t.identifier===tState.moveId){
-      used=true;let dx=t.clientX-r.left-tState.ox, dy=t.clientY-r.top-tState.oy;const d=hyp(dx,dy);
-      if(d>R){dx*=R/d;dy*=R/d;}
-      tState.ax=dx/R;tState.ay=dy/R;knob.style.transform='translate(calc(-50% + '+dx.toFixed(1)+'px),calc(-50% + '+dy.toFixed(1)+'px))';
-    }else if(t.identifier===tState.lookId){used=true;touchLook(t.clientX-tState.lx,t.clientY-tState.ly);tState.lx=t.clientX;tState.ly=t.clientY;}
-    else if(t.identifier===tState.fireId){used=true;touchLook(t.clientX-tState.fx,t.clientY-tState.fy);tState.fx=t.clientX;tState.fy=t.clientY;}
-  }
-  if(used&&e.cancelable)e.preventDefault();
-},{passive:false});
-function touchEnd(e){
-  lastTouchT=performance.now();
-  for(const t of e.changedTouches){
-    if(t.identifier===tState.moveId){tState.moveId=null;tState.ax=tState.ay=0;stick.style.left=stick.style.top='';knob.style.transform='translate(-50%,-50%)';stick.classList.add('idle');}
-    if(t.identifier===tState.lookId)tState.lookId=null;
-    if(t.identifier===tState.fireId){tState.fireId=null;input.fire=false;}
-    if(t.identifier===tState.jumpId){tState.jumpId=null;keys.Space=false;}
-  }
-}
-document.addEventListener('touchend',touchEnd);
-document.addEventListener('touchcancel',touchEnd);
-document.addEventListener('touchstart',()=>{lastTouchT=performance.now();enableTouch();},{passive:true,capture:true});
-function tBtn(id,down){
-  const el=$(id), off=()=>el.classList.remove('on');
-  el.addEventListener('touchstart',e=>{
-    e.preventDefault();e.stopPropagation();lastTouchT=performance.now();el.classList.add('on');
-    if(inGame()&&!paused&&!reviveOpen)down(e.changedTouches[0]);
-  },{passive:false});
-  el.addEventListener('touchend',off);el.addEventListener('touchcancel',off);
-}
-document.addEventListener('gesturestart',e=>{if(touchMode)e.preventDefault();});   // iOS 双指缩放
-for(const [id,fn] of [['p-sens-dn',()=>nudgeSens(-.1)],['p-sens-up',()=>nudgeSens(.1)],['p-mute',toggleMute],['p-music',toggleMusic]])
-  $(id).addEventListener('click',e=>{e.stopPropagation();AU.init();fn();});
-// 安卓上开打时进全屏并锁成横屏，竖屏锁定开着也能玩；iPhone 没有这个接口，靠提示让玩家自己转
-function goLandscape(){
-  try{
-    const el=document.documentElement;if(document.fullscreenElement||!el.requestFullscreen)return;
-    const r=el.requestFullscreen({navigationUI:'hide'});
-    if(r&&r.then)r.then(()=>{try{const l=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(l&&l.catch)l.catch(()=>{});}catch(e){}}).catch(()=>{});
-  }catch(e){}
-}
-tBtn('t-fire',t=>{tState.fireId=t.identifier;tState.fx=t.clientX;tState.fy=t.clientY;input.fire=true;input.firePressed=true;});
-tBtn('t-jump',t=>{tState.jumpId=t.identifier;keys.Space=true;});
-tBtn('t-reload',()=>startReload());
-tBtn('t-spell',()=>castLightning());
-tBtn('t-swap',()=>{if(state==='fight')cycleWeapon(1);});
-tBtn('t-scope',()=>{if(W[player.cur].scope&&player.reloadT<=0&&player.switchT<=0&&player.alive&&state==='fight')setScope(!player.scoped);});
-tBtn('t-pause',()=>setPaused(true));
-
-$('btn-start').addEventListener('click',()=>{AU.init();if(touchMode)goLandscape();startMatch();lockPointer();canvas.focus();checkOrient();});
-$('btn-again').addEventListener('click',()=>{AU.init();if(touchMode)goLandscape();startMatch();lockPointer();canvas.focus();checkOrient();});
+$('btn-start').addEventListener('click',()=>{AU.init();startMatch();lockPointer();canvas.focus();});
+$('btn-again').addEventListener('click',()=>{AU.init();startMatch();lockPointer();canvas.focus();});
 $('btn-go').addEventListener('click',()=>{beginFight();if(!locked)lockPointer();canvas.focus();});
 $('pause').addEventListener('click',()=>{AU.init();if(freeLook){setPaused(false);lockPointer(true);}else lockPointer();});
 $('btn-full').addEventListener('click',()=>{
@@ -2331,11 +2145,11 @@ $('btn-full').addEventListener('click',()=>{
 document.querySelectorAll('#shop button').forEach(b=>b.addEventListener('click',()=>buy(b.dataset.item)));
 $('revive-input').addEventListener('input',e=>{
   const ok=reviveMatch(e.target.value);e.target.classList.toggle('ok',ok);$('btn-revive').disabled=!ok;
-  if(ok){const m=$('revive-msg');m.textContent=touchMode?'暗号对了。点下面的按钮。':'暗号对了。点按钮或按回车。';m.classList.remove('bad');}
+  if(ok){const m=$('revive-msg');m.textContent='暗号对了。点按钮或按回车。';m.classList.remove('bad');}
 });
 function tryRevive(){
   if(!reviveOpen)return;
-  if(!revive()){const m=$('revive-msg');m.textContent='暗号不对，再想想。要输入的是「华哲救救我」。';m.classList.add('bad');}
+  if(!revive()){const m=$('revive-msg');m.textContent='暗号不对，再想想。要输入的是「老大救救我」。';m.classList.add('bad');}
 }
 $('revive-form').addEventListener('submit',e=>{e.preventDefault();tryRevive();});
 // 按钮禁用时回车不会触发表单提交，所以回车单独处理；输入法选字时的回车不算
@@ -2352,10 +2166,9 @@ $('opt-sens').addEventListener('input',e=>{sens=clamp(+e.target.value||1,.3,3);s
   if(store('greykeep.music')===false)MUSIC.on=false;
 }
 showBest();showcase();vmShow('pistol');
-if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)enableTouch();
 // 调试用：在控制台里看状态或跳关
 window.__greykeep={player,monsters,stats,
-  info:()=>({state,day,wins,losses,alive:aliveCount,queue:queue.length,hp:player.hp,money:player.money,paused,freeLook,locked,quality,touch:touchMode,projs:projs.length,reviving:reviveOpen,revives:stats.revives}),
+  info:()=>({state,day,wins,losses,alive:aliveCount,queue:queue.length,hp:player.hp,money:player.money,paused,freeLook,locked,quality,projs:projs.length,reviving:reviveOpen,revives:stats.revives}),
   god:on=>{cheatGod=!!on;},
   music:()=>({cur:MUSIC.cur,on:MUSIC.on,step:MUSIC.step}),
   renderTheme:(id,sec)=>{const th=THEMES[id], sr=44100, c=new OfflineAudioContext(1,sr*sec,sr), g=c.createGain(), sd=60/th.bpm/th.div;g.gain.value=MUSIC.vol*.55;g.connect(c.destination);

@@ -20,12 +20,12 @@ window.IDEA_SLOP_GAMES = [
       en: 'Hold a grey stone keep for seven days. Before each round, spend your bounty on guns and pick a hero skill, then fight off four monster factions. On day seven a dragon comes over the wall.'
     },
     how: {
-      zh: ['电脑：WASD 移动，鼠标瞄准，左键开火，F 放连锁闪电', '手机：横屏，左手摇杆移动，右手拖动瞄准，点按钮开火', '准备阶段买装备、学技能，然后开打'],
-      en: ['Computer: WASD to move, mouse to aim, left click to fire, F casts chain lightning', 'Phone: hold it sideways, left thumb moves, right thumb drags to aim, tap the buttons to fire', 'In the buy phase, pick gear and a skill, then start the round']
+      zh: ['WASD 移动，鼠标瞄准，左键开火', '准备阶段按数字键买装备，回车开打', 'F 放连锁闪电，R 换弹'],
+      en: ['WASD to move, mouse to aim, left click to fire', 'In the buy phase, press number keys for gear and Enter to start', 'F casts chain lightning, R reloads']
     },
     note: {
-      zh: '电脑用键盘鼠标，手机横屏用触控。游戏内文字目前只有中文。',
-      en: 'Keyboard and mouse on a computer, touch controls on a phone held sideways. In-game text is Chinese only for now.'
+      zh: '需要键盘和鼠标。游戏内文字目前只有中文。',
+      en: 'Needs a keyboard and mouse. In-game text is Chinese only for now.'
     }
   }
 ];
