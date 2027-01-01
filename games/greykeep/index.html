@@ -1709,7 +1709,7 @@ const DAYS=[
 function setFaction(F){portalMat.color.set(F.color);for(const p of portalFX)p.light.color.set(F.color);}
 const SHOP=['smg','shotgun','rifle','sniper','armor','grenade'];
 let state='menu', paused=false, day=0, wins=0, losses=0, roundT=0, queue=[], spawnCd=0, buyT=0, endT=0, flowT=0, portalIdx=0;
-let offer=null, lastWin=false, bossRef=null, freeLook=false, locked=false, everLocked=false, hurtDirAng=0, reviveOpen=false;
+let offer=null, lastWin=false, bossRef=null, freeLook=false, locked=false, everLocked=false, hurtDirAng=0, reviveOpen=false, reviveGuard=0;
 const inGame=()=>state==='buy'||state==='fight'||state==='roundEnd';
 
 function addMoney(n){player.money=Math.min(MONEY_CAP,player.money+n);stats.earned+=n;}
@@ -1798,9 +1798,11 @@ function openRevive(){
   const inp=$('revive-input'), msg=$('revive-msg');
   inp.value='';inp.classList.remove('ok');$('btn-revive').disabled=true;
   msg.textContent='打不出中文的话，输入拼音 huazhe jiujiu wo 也行。';msg.classList.remove('bad');
+  // 刚弹出的 0.9 秒里不接受"认输"和 Esc：玩家阵亡时多半还在连点开火、按着方向键
+  reviveGuard=performance.now()+900;$('btn-giveup').disabled=true;
   $('revive').hidden=false;
   try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}
-  setTimeout(()=>{try{inp.focus();}catch(e){}},60);
+  setTimeout(()=>{if(!reviveOpen)return;$('btn-giveup').disabled=false;try{inp.value='';inp.focus();}catch(e){}},900);
 }
 function closeRevive(){reviveOpen=false;$('revive').hidden=true;lastT=performance.now();}
 function relockAfterDialog(){
@@ -1818,7 +1820,7 @@ function revive(){
   return true;
 }
 function giveUp(){
-  if(!reviveOpen)return;
+  if(!reviveOpen||performance.now()<reviveGuard)return;
   closeRevive();endRound(false,'你阵亡了');relockAfterDialog();
 }
 function afterRound(){
@@ -2096,7 +2098,7 @@ document.addEventListener('wheel',e=>{
 },{passive:true});
 canvas.addEventListener('click',()=>{if(inGame()&&!locked&&!freeLook&&!paused&&!reviveOpen)lockPointer();});
 window.addEventListener('keydown',e=>{
-  if(reviveOpen){if(e.code==='Escape'&&!e.isComposing)giveUp();return;}
+  if(reviveOpen)return;   // 对话框开着时不处理任何游戏按键；认输只能点按钮，免得慌乱中按 Esc 把命丢了
   const c=e.code;
   if(inGame()&&(c==='Space'||c==='Tab'||c==='Enter'||c==='Quote'||c==='Slash'||c.indexOf('Arrow')===0))e.preventDefault();
   if(e.repeat)return;
