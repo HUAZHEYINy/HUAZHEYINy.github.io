@@ -277,13 +277,14 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;pa
   function render() {
     box.textContent = '';
     box.style.cssText = 'display:flex;flex-direction:column;gap:18px';
-    games.forEach(function (g) {
+    games.forEach(function (g, i) {
       var card = el('article', 'game');
       var cover = el('a', 'cover');
       cover.href = g.path;
       cover.setAttribute('aria-label', g.title[lang]);
       var img = el('img');
-      img.src = g.cover; img.alt = ''; img.loading = 'lazy'; img.width = 1200; img.height = 675;
+      if (i > 0) img.loading = 'lazy';
+      img.src = g.cover; img.alt = ''; img.width = 1200; img.height = 675;
       cover.appendChild(img);
       var body = el('div', 'body');
       body.appendChild(el('p', 'kind', g.kind[lang]));
@@ -313,7 +314,7 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;pa
     render();
   }
 
-  setLang(store('idea_slop.lang') || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en'), false);
+  setLang(store('idea_slop.lang') || 'zh', false);   // 默认中文；访客切到英文后会记住
   document.getElementById('lang-zh').addEventListener('click', function () { setLang('zh', true); });
   document.getElementById('lang-en').addEventListener('click', function () { setLang('en', true); });
 

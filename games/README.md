@@ -8,7 +8,7 @@ A small collection of browser games, live at https://huazheyiny.github.io/games/
 
 ```
 games/
-  index.html      首页（中英双语） the home page, Chinese and English
+  index.html      首页（默认中文，可切英文） the home page, Chinese by default, English on a switch
   games.js        游戏清单 the game list
   greykeep/       坚持七天就出现龙 · Seven Days, Then a Dragon
     index.html

@@ -94,7 +94,7 @@ kbd{font:700 11px/1 var(--f-num);display:inline-block;min-width:1.2em;text-align
         </ol>
       </div>
     </div>
-    <p class="note">魔军先赢下 4 个回合，灰堡就陷落。爆头伤害最高，站定或蹲下打得更准。靠近中央的符文祭坛可以回复法力。</p>
+    <p class="note">你每阵亡或超时一次，魔军记 1 分。魔军到 4 分时这一天再守不住，灰堡就陷落。爆头伤害最高，站定或蹲下打得更准。靠近中央的符文祭坛可以回复法力。</p>
     <p id="boot-error" hidden></p>
     <div class="cta">
       <button class="btn" id="btn-start" type="button">开始行动</button>
@@ -1709,7 +1709,7 @@ const DAYS=[
 function setFaction(F){portalMat.color.set(F.color);for(const p of portalFX)p.light.color.set(F.color);}
 const SHOP=['smg','shotgun','rifle','sniper','armor','grenade'];
 let state='menu', paused=false, day=0, wins=0, losses=0, roundT=0, queue=[], spawnCd=0, buyT=0, endT=0, flowT=0, portalIdx=0;
-let offer=null, lastWin=false, bossRef=null, freeLook=false, locked=false, everLocked=false, hurtDirAng=0, reviveOpen=false, reviveGuard=0;
+let offer=null, lastWin=false, bossRef=null, freeLook=false, locked=false, everLocked=false, hurtDirAng=0, reviveOpen=false, reviveGuard=0, deathScored=false;
 const inGame=()=>state==='buy'||state==='fight'||state==='roundEnd';
 
 function addMoney(n){player.money=Math.min(MONEY_CAP,player.money+n);stats.earned+=n;}
@@ -1725,7 +1725,10 @@ function hurtPlayer(dmg,sx,sz,who){
   player.hp-=dmg;hurtFlash=Math.min(1,hurtFlash+.3+dmg/60);punch.x+=.03;punch.y+=(Math.random()-.5)*.05;shake=Math.max(shake,.3);
   const dx=sx-player.x, dz=sz-player.z, sy=Math.sin(player.yaw), cy=Math.cos(player.yaw);
   hurtDirAng=Math.atan2(dx*cy-dz*sy,-dx*sy-dz*cy);hurtDirA=1;SFX.hurt();
-  if(player.hp<=0){player.hp=0;player.alive=false;player.deadT=0;setScope(false);banner('你阵亡了','倒在'+who+'手下',2.4);}
+  if(player.hp<=0){
+    player.hp=0;player.alive=false;player.deadT=0;setScope(false);banner('你阵亡了','倒在'+who+'手下',2.4);
+    losses++;deathScored=true;   // 阵亡当场给魔军记一分，之后求救复活也不退
+  }
 }
 function resetPlayerForRound(){
   Object.assign(player,{x:spawnPt.x,y:0,z:spawnPt.z,vx:0,vy:0,vz:0,yaw:0,pitch:0,eye:EYE,alive:true,deadT:0,onGround:true,reloadT:0,fireCd:0,switchT:0,heat:0});
@@ -1758,7 +1761,7 @@ function beginFight(){
   for(const e of d.list)for(let i=0;i<e[1];i++)queue.push(e[0]);
   shuffle(queue);
   if(d.boss){queue=queue.filter(t=>t!=='dragon');queue.unshift('dragon');}
-  spawnCd=1.2;flowT=0;
+  spawnCd=1.2;flowT=0;deathScored=false;
   banner('第 '+(day+1)+' 天',F.name+' · '+d.title,2.6);SFX.horn();
   setFaction(F);MUSIC.play(F.theme);toast('战歌　'+THEMES[F.theme].name);
 }
@@ -1780,7 +1783,8 @@ function endRound(win,why){
     wins++;const bonus=1500+150*(day+1);addMoney(bonus);
     banner(day===DAYS.length-1?'灰堡守住了':'第 '+(day+1)+' 天守住了','回合奖金 +$'+bonus,3.4);SFX.win();
   }else{
-    losses++;addMoney(1200);banner('魔军拿下这一天',why+'，补给 +$1200',3.4);SFX.lose();
+    if(!deathScored)losses++;   // 阵亡的那一分已经记过了，这里只补记超时
+    deathScored=false;addMoney(1200);banner('魔军拿下这一天',why+'，补给 +$1200',3.4);SFX.lose();
     if(!player.alive){
       if(player.primary){delete player.guns[player.primary];player.primary=null;}
       player.armor=0;player.grenades=0;player.cur='pistol';player.last='knife';
@@ -1815,7 +1819,7 @@ function revive(){
   if(!reviveOpen||!reviveMatch($('revive-input').value))return false;
   closeRevive();stats.revives++;
   beginBuy();
-  const f=$('buy-flash');f.textContent='华哲出手了。多一条命，这一天重新打。';f.hidden=false;
+  const f=$('buy-flash');f.textContent='华哲出手了。多一条命，这一天重新打。刚才那次阵亡，魔军的一分照记。';f.hidden=false;
   SFX.level();relockAfterDialog();
   return true;
 }
@@ -1824,17 +1828,17 @@ function giveUp(){
   closeRevive();endRound(false,'你阵亡了');relockAfterDialog();
 }
 function afterRound(){
-  if(losses>=4||day>=DAYS.length-1){endMatch();return;}
+  if((losses>=4&&!lastWin)||day>=DAYS.length-1){endMatch();return;}
   day++;beginBuy();
 }
 function endMatch(){
   state='matchEnd';$('hud').hidden=true;$('buy').hidden=true;$('pause').hidden=true;paused=false;
   try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}
-  const fell=losses>=4, slain=!fell&&lastWin&&day===DAYS.length-1;
+  const fell=!lastWin&&losses>=4, slain=lastWin&&day===DAYS.length-1;
   const title=fell?'灰堡陷落':slain?'屠龙完胜':'灰堡尚存';
   $('end-tag').textContent=fell?'第 '+(day+1)+' 天 · 城破':'七日终了';
   const t=$('end-title');t.textContent=title;t.className=fell?'lose':'win';
-  const sub=$('end-sub');sub.textContent=fell?'魔军先拿下了 4 个回合。多买护甲，优先打掉弓手和巫妖，再来一次。':slain?'烬龙坠在城墙下，魔军退了。灰堡是你的。':'城堡守住了，可烬龙还在天上盘旋。下次把它打下来。';
+  const sub=$('end-sub');sub.textContent=fell?'魔军拿到了 '+losses+' 分，这一天你也没守住。多买护甲，优先打掉弓手和巫妖，再来一次。':slain?'烬龙坠在城墙下，魔军退了。灰堡是你的。':'城堡守住了，可烬龙还在天上盘旋。下次把它打下来。';
   if(stats.revives>0)sub.textContent+=' 这一局华哲救了你 '+stats.revives+' 次。';
   const acc=stats.shots?Math.round(stats.hits/stats.shots*100)+'%':'—';
   const rows=[['回合比分',wins+' : '+losses],['击杀',stats.kills],['爆头',stats.hs],['命中率',acc],['英雄等级',player.level],['累计赏金','$'+stats.earned]];
