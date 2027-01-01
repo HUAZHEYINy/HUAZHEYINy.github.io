@@ -9,7 +9,7 @@ window.IDEA_SLOP_GAMES = [
     path: 'greykeep/',
     cover: 'greykeep/cover.jpg',
     added: '2026-12',
-    title: { zh: '灰堡行动', en: 'Operation Greykeep' },
+    title: { zh: '是男人就坚持7天', en: 'Be a Man: Hold Out 7 Days' },
     kind: { zh: '第一人称射击 · 单机', en: 'First-person shooter · single player' },
     blurb: {
       zh: '守住一座灰石城堡七天。每回合开打前用赏金买枪、给英雄学技能，然后对付四族魔军。第七天，一条龙会飞过城墙。',
