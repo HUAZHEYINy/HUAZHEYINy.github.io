@@ -62,6 +62,34 @@ a{color:inherit}
 .play{align-self:flex-start;margin-top:6px;display:inline-block;padding:13px 26px;border:2px solid var(--ink);border-radius:999px;background:var(--beet);color:#fff;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
 .play:hover{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
 .slot{border:2px dashed var(--line);border-radius:22px;padding:26px;color:var(--soft);font-size:15px}
+/* 点赞与评论：横跨整张卡片的底栏 */
+.fb{grid-column:1/-1;border-top:2px solid var(--ink);padding:14px clamp(14px,3vw,24px);display:flex;flex-direction:column;gap:12px}
+.fb-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vote,.fb-toggle,.fb-more{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:2px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.vote{font:700 14px/1 var(--f-mono);font-variant-numeric:tabular-nums}
+.vote svg{width:18px;height:18px;fill:currentColor}
+.vote.down svg{transform:rotate(180deg)}
+.vote.up[aria-pressed="true"]{background:var(--mustard);color:#1b2233}
+.vote.down[aria-pressed="true"]{background:var(--ink);color:var(--tray)}
+.fb-toggle{margin-left:auto}
+.fb-toggle,.fb-more{font:600 13.5px/1 var(--f-body);border-color:var(--line)}
+.fb-more{align-self:flex-start}
+.fb-panel{display:flex;flex-direction:column;gap:12px}
+.fb-form{display:flex;flex-wrap:wrap;gap:8px;position:relative}
+.fb-form input{font:inherit;font-size:15px;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--tray);color:var(--ink);min-width:0}
+.fb-form .nm{flex:0 1 150px}
+.fb-form .tx{flex:1 1 220px}
+.fb-form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.fb-form button{font:700 15px var(--f-body);padding:10px 18px;border:2px solid var(--ink);border-radius:12px;background:var(--ink);color:var(--tray);cursor:pointer}
+.fb-form button:disabled{opacity:.5;cursor:default}
+.fb-msg,.fb-off{margin:0;font-size:13.5px}
+.fb-msg{color:var(--beet)}
+.fb-off{color:var(--soft)}
+.fb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.fb-list li{padding:10px 14px;border-radius:14px;background:var(--tray)}
+.fb-list .who{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px;color:var(--soft)}
+.fb-list .who b{color:var(--ink);font-size:14px}
+.fb-list p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6}
 @media (max-width:760px){.game{grid-template-columns:1fr}.game .body{border-left:0;border-top:2px solid var(--ink)}}
 
 footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;padding-top:18px;border-top:2px solid var(--line);font-size:13.5px;color:var(--soft)}
@@ -98,8 +126,20 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;pa
 (function () {
   'use strict';
   var games = window.IDEA_SLOP_GAMES || [];
+  var API = String(window.IDEA_SLOP_API || '').replace(/\/+$/, '');   // empty: no likes or comments shown
   var box = document.getElementById('games');
   var lang = 'zh';
+  var TXT = {
+    zh: { play: '开始玩', like: '喜欢', dislike: '不喜欢', anon: '匿名', name: '昵称（可不填）', say: '说点什么……', send: '发送',
+          none: '还没有评论，来说第一句。', more: '更早的评论', loading: '正在加载……', now: '刚刚',
+          off: '点赞和评论暂时连不上，稍后再试。', fast: '发得太快了，歇一会儿再来。', failed: '没发出去，再试一次。',
+          count: function (n) { return n + ' 条评论'; } },
+    en: { play: 'Play', like: 'Like', dislike: 'Dislike', anon: 'Anonymous', name: 'Name (optional)', say: 'Say something…', send: 'Send',
+          none: 'No comments yet. Say the first word.', more: 'Older comments', loading: 'Loading…', now: 'just now',
+          off: 'Likes and comments are unreachable right now. Try again later.', fast: 'Slow down a little, then try again.', failed: 'That did not send. Try again.',
+          count: function (n) { return n === 1 ? '1 comment' : n + ' comments'; } }
+  };
+  function t(k) { return TXT[lang][k]; }
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -107,7 +147,133 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;pa
     if (text !== undefined) e.textContent = text;
     return e;
   }
+  function store(k, v) {
+    try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {}
+    return null;
+  }
 
+  /* ---------- 点赞与评论 Likes and comments ---------- */
+  var fb = {};            // per-game state; survives the re-render that a language switch does
+  var apiDown = false;
+  var myName = store('idea_slop.name') || '';
+  var voter = store('idea_slop.voter');
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(voter || '')) {
+    voter = newId(); store('idea_slop.voter', voter);   // one random id per browser, so a visitor counts once
+  }
+  function newId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+    var h = Array.prototype.map.call(b, function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join('');
+    return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+  }
+  function state(id) {
+    return fb[id] || (fb[id] = { up: 0, down: 0, mine: null, count: 0, open: false, list: null, more: false, draft: '', msg: '', busy: false });
+  }
+  function api(method, path, data) {
+    return fetch(API + path, { method: method, headers: data ? { 'Content-Type': 'application/json' } : undefined, body: data ? JSON.stringify(data) : undefined })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) { var e = new Error(j.message || 'HTTP ' + r.status); e.status = r.status; throw e; }
+          return j;
+        });
+      });
+  }
+  function thumb() {
+    var NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    p.setAttribute('d', 'M2 10.5h3.5V21H2zM7.5 21V10.2l4.3-7.5c.3-.5.9-.8 1.5-.6 1.3.3 2.1 1.6 1.8 2.9L14.4 9H20a2 2 0 0 1 2 2.4l-1.5 7.9a2 2 0 0 1-2 1.7z');
+    s.appendChild(p); return s;
+  }
+  function ago(ts) {
+    var d = Math.round(Date.now() / 1000 - ts), L = lang === 'zh' ? 'zh-CN' : 'en';
+    if (d < 45) return t('now');
+    var u = d < 3600 ? ['minute', Math.max(1, Math.round(d / 60))] : d < 86400 ? ['hour', Math.round(d / 3600)] : d < 2592000 ? ['day', Math.round(d / 86400)] : null;
+    try { if (u) return new Intl.RelativeTimeFormat(L, { numeric: 'always' }).format(-u[1], u[0]); } catch (e) {}
+    return new Date(ts * 1000).toLocaleDateString(L);
+  }
+  function redraw(id, focusText) {
+    var old = document.getElementById('fb-' + id);
+    if (!old) return;
+    old.parentNode.replaceChild(feedback(id), old);
+    if (focusText) { var i = document.getElementById('fb-text-' + id); if (i) i.focus(); }
+  }
+  function castVote(id, dir) {
+    var s = state(id);
+    if (s.busy) return;
+    var before = { up: s.up, down: s.down, mine: s.mine }, next = s.mine === dir ? 'none' : dir;
+    if (s.mine) s[s.mine]--;                       // show the result at once, correct it if the server disagrees
+    if (next !== 'none') s[next]++;
+    s.mine = next === 'none' ? null : next; s.busy = true; s.msg = ''; redraw(id);
+    api('POST', '/v1/vote', { game: id, voter: voter, value: next }).then(function (r) {
+      s.up = r.up; s.down = r.down; s.mine = r.mine;
+    }).catch(function (e) {
+      s.up = before.up; s.down = before.down; s.mine = before.mine; s.msg = e.status === 429 ? t('fast') : t('failed');
+    }).then(function () { s.busy = false; redraw(id); });
+  }
+  function loadComments(id, older) {
+    var s = state(id), last = older && s.list && s.list.length ? s.list[s.list.length - 1].id : 0;
+    api('GET', '/v1/comments?game=' + encodeURIComponent(id) + '&limit=20' + (last ? '&before=' + last : '')).then(function (r) {
+      s.list = (older && s.list ? s.list : []).concat(r.comments); s.more = r.more;
+    }).catch(function () { if (!s.list) s.list = []; s.msg = t('off'); }).then(function () { redraw(id); });
+  }
+  function sendComment(id, form) {
+    var s = state(id), text = s.draft.trim();
+    if (!text || s.busy) return;
+    s.busy = true; s.msg = ''; redraw(id);
+    api('POST', '/v1/comments', { game: id, voter: voter, name: myName, text: text, website: form.website.value }).then(function (r) {
+      if (r.comment) { s.list = [r.comment].concat(s.list || []); s.count++; }
+      s.draft = '';
+    }).catch(function (e) { s.msg = e.status === 429 ? t('fast') : e.status === 400 ? e.message : t('failed'); })
+      .then(function () { s.busy = false; redraw(id, true); });
+  }
+  function feedback(id) {
+    var s = state(id), wrap = el('div', 'fb');
+    wrap.id = 'fb-' + id;
+    if (apiDown) { wrap.appendChild(el('p', 'fb-off', t('off'))); return wrap; }
+    var row = el('div', 'fb-row');
+    ['up', 'down'].forEach(function (dir) {
+      var b = el('button', 'vote ' + dir);
+      b.type = 'button'; b.setAttribute('aria-pressed', String(s.mine === dir));
+      b.setAttribute('aria-label', t(dir === 'up' ? 'like' : 'dislike') + ' ' + s[dir]); b.title = t(dir === 'up' ? 'like' : 'dislike');
+      b.appendChild(thumb()); b.appendChild(el('span', '', String(s[dir])));
+      b.addEventListener('click', function () { castVote(id, dir); });
+      row.appendChild(b);
+    });
+    var tog = el('button', 'fb-toggle', t('count')(s.count));
+    tog.type = 'button'; tog.setAttribute('aria-expanded', String(s.open));
+    tog.addEventListener('click', function () { s.open = !s.open; if (s.open && s.list === null) loadComments(id); redraw(id); });
+    row.appendChild(tog); wrap.appendChild(row);
+    if (s.msg && !s.open) wrap.appendChild(el('p', 'fb-msg', s.msg));
+    if (!s.open) return wrap;
+
+    var panel = el('div', 'fb-panel'), form = el('form', 'fb-form');
+    var nm = el('input', 'nm'); nm.id = 'fb-name-' + id; nm.type = 'text'; nm.maxLength = 24; nm.value = myName; nm.placeholder = t('name'); nm.setAttribute('aria-label', t('name')); nm.autocomplete = 'nickname';
+    var tx = el('input', 'tx'); tx.id = 'fb-text-' + id; tx.type = 'text'; tx.maxLength = 500; tx.value = s.draft; tx.placeholder = t('say'); tx.setAttribute('aria-label', t('say')); tx.autocomplete = 'off';
+    var hp = el('input', 'hp'); hp.name = 'website'; hp.type = 'text'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden', 'true');   // people never see this; bots fill it in
+    var send = el('button', '', t('send')); send.type = 'submit'; send.disabled = s.busy || !s.draft.trim();
+    nm.addEventListener('input', function () { myName = nm.value; store('idea_slop.name', myName); });
+    tx.addEventListener('input', function () { s.draft = tx.value; send.disabled = s.busy || !s.draft.trim(); });
+    form.addEventListener('submit', function (e) { e.preventDefault(); sendComment(id, form); });
+    form.appendChild(nm); form.appendChild(tx); form.appendChild(hp); form.appendChild(send); panel.appendChild(form);
+    if (s.msg) { var m = el('p', 'fb-msg', s.msg); m.setAttribute('role', 'status'); panel.appendChild(m); }
+    if (s.list === null) panel.appendChild(el('p', 'fb-off', t('loading')));
+    else if (!s.list.length) panel.appendChild(el('p', 'fb-off', t('none')));
+    else {
+      var ul = el('ul', 'fb-list');
+      s.list.forEach(function (c) {
+        var li = el('li'), who = el('div', 'who');
+        who.appendChild(el('b', '', c.name || t('anon'))); who.appendChild(el('span', '', ago(c.ts)));
+        li.appendChild(who); li.appendChild(el('p', '', c.text));    // textContent only: comments can never inject markup
+        ul.appendChild(li);
+      });
+      panel.appendChild(ul);
+      if (s.more) { var more = el('button', 'fb-more', t('more')); more.type = 'button'; more.addEventListener('click', function () { loadComments(id, true); }); panel.appendChild(more); }
+    }
+    wrap.appendChild(panel);
+    return wrap;
+  }
+
+  /* ---------- 游戏卡片 Game cards ---------- */
   function render() {
     box.textContent = '';
     box.style.cssText = 'display:flex;flex-direction:column;gap:18px';
@@ -127,10 +293,11 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;pa
       g.how[lang].forEach(function (line) { how.appendChild(el('li', '', line)); });
       body.appendChild(how);
       if (g.note) body.appendChild(el('p', 'fine', g.note[lang]));
-      var play = el('a', 'play', lang === 'zh' ? '开始玩' : 'Play');
+      var play = el('a', 'play', t('play'));
       play.href = g.path;
       body.appendChild(play);
       card.appendChild(cover); card.appendChild(body);
+      if (API) card.appendChild(feedback(g.id));
       box.appendChild(card);
     });
     document.getElementById('count').textContent = String(games.length).padStart(2, '0');
@@ -142,15 +309,19 @@ footer{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;pa
     document.querySelectorAll('[data-zh]').forEach(function (n) { n.textContent = n.getAttribute('data-' + lang); });
     document.getElementById('lang-zh').setAttribute('aria-pressed', String(lang === 'zh'));
     document.getElementById('lang-en').setAttribute('aria-pressed', String(lang === 'en'));
-    if (remember) { try { localStorage.setItem('idea_slop.lang', lang); } catch (e) {} }
+    if (remember) store('idea_slop.lang', lang);
     render();
   }
 
-  var saved = null;
-  try { saved = localStorage.getItem('idea_slop.lang'); } catch (e) {}
-  setLang(saved || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en'), false);
+  setLang(store('idea_slop.lang') || (/^zh/i.test(navigator.language || '') ? 'zh' : 'en'), false);
   document.getElementById('lang-zh').addEventListener('click', function () { setLang('zh', true); });
   document.getElementById('lang-en').addEventListener('click', function () { setLang('en', true); });
+
+  if (API && games.length) {
+    api('GET', '/v1/summary?games=' + encodeURIComponent(games.map(function (g) { return g.id; }).join(',')) + '&voter=' + voter).then(function (r) {
+      Object.keys(r.games || {}).forEach(function (id) { var s = state(id), v = r.games[id]; s.up = v.up; s.down = v.down; s.mine = v.mine; s.count = v.comments; });
+    }).catch(function () { apiDown = true; }).then(render);
+  }
 })();
 </script>
 </body>

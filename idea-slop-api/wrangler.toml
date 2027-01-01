@@ -1,0 +1,14 @@
+name = "idea-slop-api"
+main = "src/worker.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+# Sites allowed to call this API, comma separated.
+ALLOWED_ORIGINS = "https://huazheyiny.github.io"
+# Game ids that can receive votes and comments, comma separated. Add new games here.
+GAMES = "greykeep"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "idea-slop"
+database_id = "REPLACE_WITH_THE_ID_PRINTED_BY_wrangler_d1_create"
