@@ -35,9 +35,9 @@ a{color:inherit}
 
 /* 顶部：字标和语言切换 */
 .top{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-start;justify-content:space-between}
-.mark{margin:0;font:400 clamp(54px,13vw,128px)/.9 var(--f-mark);letter-spacing:-.01em}
+.mark{margin:0;padding-bottom:.2em;font:400 clamp(54px,13vw,128px)/.9 var(--f-mark);letter-spacing:-.01em}
 .mark .us{position:relative;color:var(--mustard)}
-.mark .us::after{content:"";position:absolute;left:36%;top:92%;width:.15em;height:.3em;background:currentColor;border-radius:0 0 .2em .2em;animation:drip 3.2s ease-in-out infinite;transform-origin:top}
+.mark .us::after{content:"";position:absolute;left:36%;top:92%;width:.15em;height:.22em;background:currentColor;border-radius:0 0 .2em .2em;animation:drip 3.2s ease-in-out infinite;transform-origin:top}
 @keyframes drip{0%,55%,100%{transform:scaleY(1)}75%{transform:scaleY(1.7)}}
 .lang{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;margin-top:10px}
 .lang button{font:700 13px/1 var(--f-mono);padding:10px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
