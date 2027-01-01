@@ -10,7 +10,7 @@ A small collection of browser games, live at https://huazheyiny.github.io/games/
 games/
   index.html      首页（中英双语） the home page, Chinese and English
   games.js        游戏清单 the game list
-  greykeep/       是男人就坚持7天 · Be a Man: Hold Out 7 Days
+  greykeep/       坚持七天就出现龙 · Seven Days, Then a Dragon
     index.html
     three.min.js  three.js r128, MIT License, Copyright 2010-2021 Three.js Authors
     cover.jpg
